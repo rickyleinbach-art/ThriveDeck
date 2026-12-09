@@ -109,6 +109,83 @@ export const INJURY_FLAG_LABELS: Record<InjuryFlag, string> = {
   OTHER: "Other",
 };
 
+export const TRAINING_LOCATIONS = [
+  "HOME",
+  "HOME_GYM",
+  "COMMERCIAL_GYM",
+  "OUTDOORS",
+  "MIXED",
+] as const;
+export type TrainingLocation = (typeof TRAINING_LOCATIONS)[number];
+
+export const TRAINING_LOCATION_LABELS: Record<TrainingLocation, string> = {
+  HOME: "At home, minimal kit",
+  HOME_GYM: "Home gym",
+  COMMERCIAL_GYM: "Commercial gym",
+  OUTDOORS: "Outdoors",
+  MIXED: "A mix",
+};
+
+export const EQUIPMENT_ACCESS = [
+  "BODYWEIGHT",
+  "DUMBBELLS",
+  "BARBELL_RACK",
+  "MACHINES",
+  "KETTLEBELLS",
+  "BANDS",
+  "PULLUP_BAR",
+  "CARDIO_MACHINES",
+] as const;
+export type EquipmentAccess = (typeof EQUIPMENT_ACCESS)[number];
+
+export const EQUIPMENT_ACCESS_LABELS: Record<EquipmentAccess, string> = {
+  BODYWEIGHT: "Bodyweight only",
+  DUMBBELLS: "Dumbbells",
+  BARBELL_RACK: "Barbell + rack",
+  MACHINES: "Resistance machines",
+  KETTLEBELLS: "Kettlebells",
+  BANDS: "Resistance bands",
+  PULLUP_BAR: "Pull-up bar",
+  CARDIO_MACHINES: "Cardio machines",
+};
+
+// Sensible starting selection when the user names a location. The wizard
+// pre-ticks these and the user edits from there — picking "commercial gym"
+// and then ticking eight boxes by hand is busywork.
+export const EQUIPMENT_BY_LOCATION: Record<TrainingLocation, EquipmentAccess[]> = {
+  HOME: ["BODYWEIGHT"],
+  HOME_GYM: ["BODYWEIGHT", "DUMBBELLS", "BANDS"],
+  COMMERCIAL_GYM: [...EQUIPMENT_ACCESS],
+  OUTDOORS: ["BODYWEIGHT"],
+  MIXED: ["BODYWEIGHT", "DUMBBELLS"],
+};
+
+export const MEAL_FREQUENCY_PREFS = [
+  "FEWER_LARGER",
+  "MORE_FREQUENT_SMALLER",
+  "NO_PREFERENCE",
+] as const;
+export type MealFrequencyPref = (typeof MEAL_FREQUENCY_PREFS)[number];
+
+export const MEAL_FREQUENCY_PREF_LABELS: Record<MealFrequencyPref, string> = {
+  FEWER_LARGER: "Fewer, larger meals",
+  MORE_FREQUENT_SMALLER: "More frequent, smaller meals",
+  NO_PREFERENCE: "No preference",
+};
+
+export const FOOD_VARIETY_PREFS = [
+  "REPETITIVE_OK",
+  "LIKES_VARIETY",
+  "NO_PREFERENCE",
+] as const;
+export type FoodVarietyPref = (typeof FOOD_VARIETY_PREFS)[number];
+
+export const FOOD_VARIETY_PREF_LABELS: Record<FoodVarietyPref, string> = {
+  REPETITIVE_OK: "Happy eating the same things",
+  LIKES_VARIETY: "I want variety",
+  NO_PREFERENCE: "No preference",
+};
+
 const SEX_VALUES = ["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"] as const;
 const ACTIVITY_VALUES = [
   "SEDENTARY",
@@ -160,6 +237,8 @@ export const onboardingSchema = z.object({
   activityLevel: z.enum(ACTIVITY_VALUES).optional(),
   trainingExperience: z.enum(TRAINING_EXPERIENCES).optional(),
   trainingDaysPerWeek: z.number().int().min(0).max(7).optional(),
+  trainingLocation: z.enum(TRAINING_LOCATIONS).optional(),
+  equipmentAccess: z.array(z.enum(EQUIPMENT_ACCESS)).max(8).default([]),
 
   // Screen 3 — Nutrition & substances (skippable). tracksPeptides always has a
   // value (the wizard defaults it to false) so the gate is never ambiguous.
@@ -167,6 +246,8 @@ export const onboardingSchema = z.object({
   // user selected (or typed) — never doses. Seeded into the Peptides module.
   dietaryPattern: z.enum(DIETARY_PATTERNS).optional(),
   allergies: z.string().max(1000).optional(),
+  mealFrequencyPref: z.enum(MEAL_FREQUENCY_PREFS).optional(),
+  foodVarietyPref: z.enum(FOOD_VARIETY_PREFS).optional(),
   tracksPeptides: z.boolean(),
   peptideCategories: z.array(z.enum(PEPTIDE_CATEGORIES)).max(5).default([]),
   peptides: z.array(z.string().trim().min(1).max(120)).max(50).default([]),

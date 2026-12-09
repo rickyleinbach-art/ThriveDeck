@@ -11,20 +11,33 @@ import {
   anyWeightChangeGoal,
   DIETARY_PATTERNS,
   DIETARY_PATTERN_LABELS,
+  EQUIPMENT_ACCESS,
+  EQUIPMENT_ACCESS_LABELS,
+  EQUIPMENT_BY_LOCATION,
+  FOOD_VARIETY_PREFS,
+  FOOD_VARIETY_PREF_LABELS,
   INJURY_FLAGS,
   INJURY_FLAG_LABELS,
   PEPTIDE_CATEGORIES,
   PEPTIDE_CATEGORY_LABELS,
+  MEAL_FREQUENCY_PREFS,
+  MEAL_FREQUENCY_PREF_LABELS,
   PRIMARY_GOALS,
   PRIMARY_GOAL_LABELS,
   TRAINING_EXPERIENCES,
   TRAINING_EXPERIENCE_LABELS,
+  TRAINING_LOCATIONS,
+  TRAINING_LOCATION_LABELS,
   type DietaryPattern,
+  type EquipmentAccess,
+  type FoodVarietyPref,
   type InjuryFlag,
+  type MealFrequencyPref,
   type OnboardingInput,
   type PeptideCategory,
   type PrimaryGoal,
   type TrainingExperience,
+  type TrainingLocation,
 } from "@/lib/validations/onboarding";
 import { PEPTIDE_CATALOG_ENTRIES } from "@/lib/peptides/catalog";
 import { MedicalDisclaimer } from "@/app/(dashboard)/peptides/disclaimer";
@@ -180,7 +193,11 @@ export function OnboardingWizard({
   const [trainingDays, setTrainingDays] = useState("");
 
   // Screen 3 — Nutrition & substances (categories + compounds multi-select)
+  const [trainingLocation, setTrainingLocation] = useState<TrainingLocation | "">("");
+  const [equipmentAccess, setEquipmentAccess] = useState<EquipmentAccess[]>([]);
   const [dietaryPattern, setDietaryPattern] = useState<DietaryPattern | "">("");
+  const [mealFrequencyPref, setMealFrequencyPref] = useState<MealFrequencyPref | "">("");
+  const [foodVarietyPref, setFoodVarietyPref] = useState<FoodVarietyPref | "">("");
   const [allergies, setAllergies] = useState("");
   const [tracksPeptides, setTracksPeptides] = useState<boolean | null>(null);
   const [peptideCategories, setPeptideCategories] = useState<PeptideCategory[]>([]);
@@ -204,6 +221,15 @@ export function OnboardingWizard({
   const toggleCategory = (c: PeptideCategory) => toggleFrom(setPeptideCategories, c);
   const togglePeptide = (name: string) => toggleFrom(setSelectedPeptides, name);
   const toggleInjury = (flag: InjuryFlag) => toggleFrom(setInjuryFlags, flag);
+  const toggleEquipment = (e: EquipmentAccess) => toggleFrom(setEquipmentAccess, e);
+
+  // Naming a location re-seeds the equipment list with what that setting
+  // usually has, so the common case is one tap instead of eight. Any manual
+  // tick afterwards stands — only a later location change reseeds it.
+  const chooseTrainingLocation = (loc: TrainingLocation) => {
+    setTrainingLocation(loc);
+    setEquipmentAccess(EQUIPMENT_BY_LOCATION[loc]);
+  };
 
   function addCustomPeptide() {
     const name = customPeptide.trim();
@@ -263,8 +289,12 @@ export function OnboardingWizard({
           activityLevel: activityLevel || undefined,
           trainingExperience: experience || undefined,
           trainingDaysPerWeek: trainingDays ? Number(trainingDays) : undefined,
+          trainingLocation: trainingLocation || undefined,
+          equipmentAccess,
           dietaryPattern: dietaryPattern || undefined,
           allergies: allergies.trim() || undefined,
+          mealFrequencyPref: mealFrequencyPref || undefined,
+          foodVarietyPref: foodVarietyPref || undefined,
           tracksPeptides: tracksPeptides ?? false,
           peptideCategories: tracksPeptides ? peptideCategories : [],
           peptides: tracksPeptides ? selectedPeptides : [],
@@ -279,7 +309,8 @@ export function OnboardingWizard({
     [
       fullName, unitSystem, sex, dateOfBirth, heightCm, heightFt, heightIn, weight,
       primaryGoals, goalWeight, showTargetWeight, activityLevel, experience,
-      trainingDays, dietaryPattern, allergies, tracksPeptides, peptideCategories,
+      trainingDays, trainingLocation, equipmentAccess, dietaryPattern, allergies,
+      mealFrequencyPref, foodVarietyPref, tracksPeptides, peptideCategories,
       selectedPeptides, injuryFlags, injuryNotes, conditions,
     ]
   );
@@ -539,6 +570,36 @@ export function OnboardingWizard({
                 }))}
               />
             </Field>
+
+            <Field
+              label="Where do you usually train?"
+              hint="Sets a starting equipment list below — adjust it to match."
+            >
+              <ChoiceGrid<TrainingLocation>
+                columns={2}
+                value={trainingLocation}
+                onChange={chooseTrainingLocation}
+                options={TRAINING_LOCATIONS.map((l) => ({
+                  value: l,
+                  label: TRAINING_LOCATION_LABELS[l],
+                }))}
+              />
+            </Field>
+
+            <Field
+              label="Equipment you can get to"
+              hint="Exercise suggestions stay inside what you tick here."
+            >
+              <MultiChoiceGrid<EquipmentAccess>
+                columns={2}
+                values={equipmentAccess}
+                onToggle={toggleEquipment}
+                options={EQUIPMENT_ACCESS.map((e) => ({
+                  value: e,
+                  label: EQUIPMENT_ACCESS_LABELS[e],
+                }))}
+              />
+            </Field>
           </Screen>
         )}
 
@@ -567,6 +628,31 @@ export function OnboardingWizard({
                 onChange={(e) => setAllergies(e.target.value)}
                 placeholder="e.g. peanuts, shellfish"
                 maxLength={1000}
+              />
+            </Field>
+
+            <Field
+              label="Meal pattern you prefer"
+              hint="Shapes how meal suggestions are split across the day. Your calorie and macro targets don't change."
+            >
+              <ChoiceGrid<MealFrequencyPref>
+                value={mealFrequencyPref}
+                onChange={setMealFrequencyPref}
+                options={MEAL_FREQUENCY_PREFS.map((m) => ({
+                  value: m,
+                  label: MEAL_FREQUENCY_PREF_LABELS[m],
+                }))}
+              />
+            </Field>
+
+            <Field label="How much variety do you want?">
+              <ChoiceGrid<FoodVarietyPref>
+                value={foodVarietyPref}
+                onChange={setFoodVarietyPref}
+                options={FOOD_VARIETY_PREFS.map((f) => ({
+                  value: f,
+                  label: FOOD_VARIETY_PREF_LABELS[f],
+                }))}
               />
             </Field>
 
