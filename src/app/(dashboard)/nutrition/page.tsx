@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Utensils } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Icon } from "@/components/ui/icon";
 import { dayTotals } from "@/lib/nutrition/calculations";
 import {
@@ -122,13 +123,13 @@ function MealSection({ meal, logs }: { meal: string; logs: FoodLog[] }) {
                   {round(log.calories * log.servings)} kcal
                 </span>
                 <form action={deleteFoodLogFormAction.bind(null, log.id)}>
-                  <Button
-                    type="submit"
+                  <ConfirmSubmitButton
+                    confirm="Delete this entry from the log? This can't be undone."
                     variant="ghost"
                     className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
                   >
                     Remove
-                  </Button>
+                  </ConfirmSubmitButton>
                 </form>
               </div>
             </li>

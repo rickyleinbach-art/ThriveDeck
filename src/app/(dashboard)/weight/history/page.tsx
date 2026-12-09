@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { ArrowLeft, Scale } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 
 function isMetricType(value: string): value is MetricType {
   return (METRIC_TYPES as readonly string[]).includes(value);
@@ -95,9 +96,13 @@ export default async function WeightHistoryPage({
                     <td className="py-2 pr-4 text-muted-foreground">{entry.notes ?? ""}</td>
                     <td className="py-2 pr-4 text-right">
                       <form action={deleteBodyMetricFormAction.bind(null, entry.id)}>
-                        <Button type="submit" variant="ghost" size="sm">
+                        <ConfirmSubmitButton
+                          confirm="Delete this measurement? This can't be undone."
+                          variant="ghost"
+                          size="sm"
+                        >
                           Delete
-                        </Button>
+                        </ConfirmSubmitButton>
                       </form>
                     </td>
                   </tr>

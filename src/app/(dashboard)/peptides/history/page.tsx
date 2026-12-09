@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { getInjections } from "@/lib/peptides/queries";
 import { deleteInjectionFormAction } from "@/lib/peptides/actions";
 import {
@@ -74,14 +75,14 @@ export default async function PeptideHistoryPage() {
                     </p>
                   </div>
                   <form action={deleteInjectionFormAction.bind(null, injection.id)}>
-                    <Button
-                      type="submit"
+                    <ConfirmSubmitButton
+                      confirm="Delete this injection record? This can't be undone."
                       variant="ghost"
                       size="sm"
                       className="shrink-0 text-destructive"
                     >
                       Delete
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               );

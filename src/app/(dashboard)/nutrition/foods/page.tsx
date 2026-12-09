@@ -3,6 +3,7 @@ import { ArrowLeft, Star, Utensils } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Icon } from "@/components/ui/icon";
 import { getFoodItems } from "@/lib/nutrition/queries";
 import {
@@ -93,14 +94,14 @@ export default async function FoodsPage() {
                       </Button>
                     </form>
                     <form action={deleteFoodItemFormAction.bind(null, food.id)}>
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirm="Delete this food? Entries already logged with it are kept."
                         variant="ghost"
                         size="sm"
                         className="text-muted-foreground hover:text-destructive"
                       >
                         Delete
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 </li>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Icon } from "@/components/ui/icon";
 import {
   getCareProviders,
@@ -183,9 +184,15 @@ export default async function PeptidesPage() {
                       </Button>
                     </form>
                     <form action={deleteReminderFormAction.bind(null, reminder.id)}>
-                      <Button type="submit" variant="ghost" size="icon" aria-label="Delete" className="text-destructive">
+                      <ConfirmSubmitButton
+                        confirm="Delete this reminder?"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Delete"
+                        className="text-destructive"
+                      >
                         <Icon icon={X} />
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 </li>
@@ -215,9 +222,15 @@ export default async function PeptidesPage() {
                     <p className="text-muted-foreground">{effect.description}</p>
                   </div>
                   <form action={deleteSideEffectFormAction.bind(null, effect.id)}>
-                    <Button type="submit" variant="ghost" size="icon" aria-label="Delete" className="text-destructive">
+                    <ConfirmSubmitButton
+                      confirm="Delete this side-effect entry? This can't be undone."
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete"
+                      className="text-destructive"
+                    >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}
@@ -241,9 +254,15 @@ export default async function PeptidesPage() {
                     <p className="whitespace-pre-wrap">{entry.content}</p>
                   </div>
                   <form action={deleteJournalEntryFormAction.bind(null, entry.id)}>
-                    <Button type="submit" variant="ghost" size="icon" aria-label="Delete" className="text-destructive">
+                    <ConfirmSubmitButton
+                      confirm="Delete this journal entry? This can't be undone."
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete"
+                      className="text-destructive"
+                    >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}
@@ -268,9 +287,15 @@ export default async function PeptidesPage() {
                     </p>
                   </div>
                   <form action={deleteCareProviderFormAction.bind(null, contact.id)}>
-                    <Button type="submit" variant="ghost" size="icon" aria-label="Delete" className="text-destructive">
+                    <ConfirmSubmitButton
+                      confirm="Delete this contact?"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete"
+                      className="text-destructive"
+                    >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}

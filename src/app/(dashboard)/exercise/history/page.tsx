@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import {
   displayWeight,
   formatMinutes,
@@ -90,13 +91,13 @@ export default async function WorkoutHistoryPage() {
                       View
                     </Link>
                     <form action={deleteWorkoutFormAction.bind(null, workout.id)}>
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirm="Delete this workout? Its logged sets go with it. This can't be undone."
                         variant="ghost"
                         className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
                       >
                         Delete
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 </li>

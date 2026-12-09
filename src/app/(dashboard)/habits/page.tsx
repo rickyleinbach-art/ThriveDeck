@@ -2,6 +2,7 @@ import { Flame, ListChecks, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Icon } from "@/components/ui/icon";
 import { getHabitLogs, getHabits } from "@/lib/habits/queries";
 import {
@@ -169,15 +170,15 @@ export default async function HabitsPage() {
                         </Button>
                       </form>
                       <form action={deleteHabitFormAction.bind(null, habit.id)}>
-                        <Button
-                          type="submit"
+                        <ConfirmSubmitButton
+                          confirm="Delete this habit? Its check-in history is kept."
                           variant="ghost"
                           size="icon"
                           aria-label="Delete habit"
                           className="text-destructive"
                         >
                           <Icon icon={Trash2} />
-                        </Button>
+                        </ConfirmSubmitButton>
                       </form>
                     </div>
                   </div>

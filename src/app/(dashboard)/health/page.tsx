@@ -3,6 +3,7 @@ import { HeartPulse, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { Icon } from "@/components/ui/icon";
 import {
   getCareProviders,
@@ -108,15 +109,15 @@ export default async function HealthPage() {
                     </p>
                   </div>
                   <form action={deleteHealthMetricFormAction.bind(null, metric.id)}>
-                    <Button
-                      type="submit"
+                    <ConfirmSubmitButton
+                      confirm="Delete this reading? This can't be undone."
                       variant="ghost"
                       size="icon"
                       aria-label="Delete"
                       className="text-destructive"
                     >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}
@@ -153,15 +154,15 @@ export default async function HealthPage() {
                     </p>
                   </div>
                   <form action={deleteLabResultFormAction.bind(null, lab.id)}>
-                    <Button
-                      type="submit"
+                    <ConfirmSubmitButton
+                      confirm="Delete this lab result? This can't be undone."
                       variant="ghost"
                       size="icon"
                       aria-label="Delete"
                       className="text-destructive"
                     >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}
@@ -205,15 +206,15 @@ export default async function HealthPage() {
                       </Button>
                     </form>
                     <form action={deleteMedicationFormAction.bind(null, med.id)}>
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirm="Delete this medication record? This can't be undone."
                         variant="ghost"
                         size="icon"
                         aria-label="Delete"
                         className="text-destructive"
                       >
                         <Icon icon={X} />
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 </li>
@@ -250,15 +251,15 @@ export default async function HealthPage() {
                     </p>
                   </div>
                   <form action={deleteConditionFormAction.bind(null, condition.id)}>
-                    <Button
-                      type="submit"
+                    <ConfirmSubmitButton
+                      confirm="Delete this condition? This can't be undone."
                       variant="ghost"
                       size="icon"
                       aria-label="Delete"
                       className="text-destructive"
                     >
                       <Icon icon={X} />
-                    </Button>
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}

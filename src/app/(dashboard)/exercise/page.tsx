@@ -3,6 +3,7 @@ import { Dumbbell } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import {
   displayWeight,
   formatMinutes,
@@ -168,13 +169,13 @@ export default async function ExercisePage() {
                       action={deleteWorkoutTemplateFormAction.bind(null, template.id)}
                       className="shrink-0"
                     >
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirm="Delete this template? Workouts already logged from it are kept."
                         variant="ghost"
                         className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
                       >
                         Delete
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </li>
                 ))}

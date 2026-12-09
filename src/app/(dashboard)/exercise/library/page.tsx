@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
 import { getExercises } from "@/lib/exercise/queries";
 import { deleteCustomExerciseFormAction } from "@/lib/exercise/actions";
 import {
@@ -82,13 +83,13 @@ export default async function ExerciseLibraryPage() {
                             action={deleteCustomExerciseFormAction.bind(null, exercise.id)}
                             className="shrink-0"
                           >
-                            <Button
-                              type="submit"
+                            <ConfirmSubmitButton
+                              confirm="Delete this exercise? It is also removed from any template that uses it. Sets you have already logged are kept."
                               variant="ghost"
                               className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
                             >
                               Delete
-                            </Button>
+                            </ConfirmSubmitButton>
                           </form>
                         )}
                       </div>
