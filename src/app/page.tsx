@@ -844,12 +844,20 @@ export default function Home() {
       <footer className="border-t border-border">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
           <div className="md:col-span-1">
+            {/* Light/dark ink variants — see the note in marketing-nav. */}
+            <Image
+              src="/brand/thrivedeck-logo-full-transparent-light.png"
+              alt="ThriveDeck"
+              width={640}
+              height={160}
+              className="h-8 w-auto dark:hidden"
+            />
             <Image
               src="/brand/thrivedeck-logo-full-transparent.png"
               alt="ThriveDeck"
               width={640}
               height={160}
-              className="h-8 w-auto"
+              className="hidden h-8 w-auto dark:block"
             />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
               Your metabolic health, in one place.
