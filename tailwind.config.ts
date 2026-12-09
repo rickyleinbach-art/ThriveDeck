@@ -40,6 +40,13 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Categorical data-series colors (macros). Fixed order, never cycled;
+        // see the validation note in globals.css before changing these.
+        macro: {
+          protein: "hsl(var(--macro-protein))",
+          carbs: "hsl(var(--macro-carbs))",
+          fat: "hsl(var(--macro-fat))",
+        },
         success: "hsl(var(--success))",
         warning: "hsl(var(--warning))",
         achievement: {
