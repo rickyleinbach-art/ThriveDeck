@@ -16,20 +16,20 @@ datasource db {
 // Extends Supabase auth.users (id references auth.users.id).
 // Auth itself is handled by Supabase; this stores app profile data.
 model Profile {
-  id            String         @id @db.Uuid // = auth.users.id
-  email         String         @unique
-  fullName      String?        @map("full_name")
-  dateOfBirth   DateTime?      @map("date_of_birth") @db.Date
-  sex           Sex?
-  heightCm      Float?         @map("height_cm")
-  timezone      String         @default("UTC")
-  unitSystem    UnitSystem     @default(METRIC) @map("unit_system")
-  goalWeightKg  Float?         @map("goal_weight_kg")
-  activityLevel ActivityLevel? @map("activity_level")
-  onboarded     Boolean        @default(false)
+  id                String         @id @db.Uuid // = auth.users.id
+  email             String         @unique
+  fullName          String?        @map("full_name")
+  dateOfBirth       DateTime?      @map("date_of_birth") @db.Date
+  sex               Sex?
+  heightCm          Float?         @map("height_cm")
+  timezone          String         @default("UTC")
+  unitSystem        UnitSystem     @default(METRIC) @map("unit_system")
+  goalWeightKg      Float?         @map("goal_weight_kg")
+  activityLevel     ActivityLevel? @map("activity_level")
+  onboarded         Boolean        @default(false)
   // Per-user notification-preference bag (keys defined in
   // src/lib/validations/profile.ts). Defaults to {} and merges with app defaults.
-  notificationPrefs Json       @default("{}") @map("notification_prefs")
+  notificationPrefs Json           @default("{}") @map("notification_prefs")
 
   // First-time onboarding answers (Phase 5). All optional so a skipped wizard
   // never blocks anything; `onboarded` above is the wizard-complete flag.
@@ -46,12 +46,21 @@ model Profile {
   // Defaults true so existing users keep it; the wizard sets it explicitly.
   tracksPeptides      Boolean             @default(true) @map("tracks_peptides")
   peptideCategories   PeptideCategory[]   @map("peptide_categories")
+  // Where training happens, and what hardware is actually on hand. Location is
+  // single-select (where most sessions happen); equipment is multi-select
+  // because one location still mixes hardware. Together they let the Exercise
+  // module filter to movements the user can perform.
+  trainingLocation    TrainingLocation?   @map("training_location")
+  equipmentAccess     EquipmentAccess[]   @map("equipment_access")
+  // Meal cadence + repetition tolerance; shapes Nutrition suggestions.
+  mealFrequencyPref   MealFrequencyPref?  @map("meal_frequency_pref")
+  foodVarietyPref     FoodVarietyPref?    @map("food_variety_pref")
   // Sensitive Screen-4 health data (injuryFlags, injuryNotes, conditions,
   // consentAt); shape in src/lib/validations/onboarding.ts. Never logged.
   healthProfile       Json                @default("{}") @map("health_profile")
 
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("profiles")
 }
@@ -124,6 +133,49 @@ enum PeptideCategory {
   OTHER
 
   @@map("peptide_category")
+}
+
+// Onboarding: training environment. Drives which exercises can be suggested —
+// a plan full of barbell work is useless to someone training in a hotel room.
+enum TrainingLocation {
+  HOME
+  HOME_GYM
+  COMMERCIAL_GYM
+  OUTDOORS
+  MIXED
+
+  @@map("training_location")
+}
+
+enum EquipmentAccess {
+  BODYWEIGHT
+  DUMBBELLS
+  BARBELL_RACK
+  MACHINES
+  KETTLEBELLS
+  BANDS
+  PULLUP_BAR
+  CARDIO_MACHINES
+
+  @@map("equipment_access")
+}
+
+// Onboarding: nutrition preferences — meal cadence and how much repetition the
+// user tolerates. Both shape suggestions only; they never change targets.
+enum MealFrequencyPref {
+  FEWER_LARGER
+  MORE_FREQUENT_SMALLER
+  NO_PREFERENCE
+
+  @@map("meal_frequency_pref")
+}
+
+enum FoodVarietyPref {
+  REPETITIVE_OK
+  LIKES_VARIETY
+  NO_PREFERENCE
+
+  @@map("food_variety_pref")
 }
 
 // =====================================================================
@@ -227,28 +279,28 @@ model FoodItem {
 // at log time so later edits/deletes in the food library never rewrite
 // history; foodItemId is only a soft pointer back to the library.
 model FoodLog {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String    @map("user_id") @db.Uuid
-  foodItemId  String?   @map("food_item_id") @db.Uuid
-  mealType    MealType  @map("meal_type")
-  loggedOn    DateTime  @map("logged_on") @db.Date
-  servings    Float     @default(1)
-  name        String
-  brand       String?
-  servingSize Float     @map("serving_size")
-  servingUnit String    @map("serving_unit")
-  calories    Float
-  proteinG    Float     @map("protein_g")
-  carbsG      Float     @map("carbs_g")
-  fatG        Float     @map("fat_g")
-  fiberG      Float?    @map("fiber_g")
-  sugarG      Float?    @map("sugar_g")
-  sodiumMg    Float?    @map("sodium_mg")
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String     @map("user_id") @db.Uuid
+  foodItemId    String?    @map("food_item_id") @db.Uuid
+  mealType      MealType   @map("meal_type")
+  loggedOn      DateTime   @map("logged_on") @db.Date
+  servings      Float      @default(1)
+  name          String
+  brand         String?
+  servingSize   Float      @map("serving_size")
+  servingUnit   String     @map("serving_unit")
+  calories      Float
+  proteinG      Float      @map("protein_g")
+  carbsG        Float      @map("carbs_g")
+  fatG          Float      @map("fat_g")
+  fiberG        Float?     @map("fiber_g")
+  sugarG        Float?     @map("sugar_g")
+  sodiumMg      Float?     @map("sodium_mg")
   // How this entry was created (analytics on entry method). LABEL_SCAN entries
   // also keep the raw model-extracted JSON so systematic misreads can be spotted.
-  source       FoodSource @default(MANUAL)
-  extractedJson Json?     @map("extracted_json")
-  createdAt   DateTime  @default(now()) @map("created_at")
+  source        FoodSource @default(MANUAL)
+  extractedJson Json?      @map("extracted_json")
+  createdAt     DateTime   @default(now()) @map("created_at")
 
   foodItem FoodItem? @relation(fields: [foodItemId], references: [id], onDelete: SetNull)
 
@@ -295,17 +347,17 @@ enum FoodSource {
 // (SR Legacy). Nutrition values are per 100 g. Users search it and log
 // from it directly, or copy entries into their own food_items library.
 model CatalogFood {
-  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fdcId    Int     @unique @map("fdc_id") // USDA FoodData Central id
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fdcId    Int    @unique @map("fdc_id") // USDA FoodData Central id
   name     String
   category String
   calories Float
-  proteinG Float   @map("protein_g")
-  carbsG   Float   @map("carbs_g")
-  fatG     Float   @map("fat_g")
-  fiberG   Float?  @map("fiber_g")
-  sugarG   Float?  @map("sugar_g")
-  sodiumMg Float?  @map("sodium_mg")
+  proteinG Float  @map("protein_g")
+  carbsG   Float  @map("carbs_g")
+  fatG     Float  @map("fat_g")
+  fiberG   Float? @map("fiber_g")
+  sugarG   Float? @map("sugar_g")
+  sodiumMg Float? @map("sodium_mg")
 
   @@index([name])
   @@map("catalog_foods")
@@ -836,24 +888,24 @@ enum ConditionStatus {
 // are deferred to a later session.
 // =====================================================================
 model CommunityPost {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId       String   @map("user_id") @db.Uuid
-  authorName   String?  @map("author_name")
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  authorName   String?           @map("author_name")
   category     CommunityCategory
   title        String
   body         String
-  imagePath    String?  @map("image_path")
-  isAnonymous  Boolean  @default(false) @map("is_anonymous")
-  isPinned     Boolean  @default(false) @map("is_pinned")
-  isFlagged    Boolean  @default(false) @map("is_flagged")
-  likeCount    Int      @default(0) @map("like_count")
-  commentCount Int      @default(0) @map("comment_count")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  imagePath    String?           @map("image_path")
+  isAnonymous  Boolean           @default(false) @map("is_anonymous")
+  isPinned     Boolean           @default(false) @map("is_pinned")
+  isFlagged    Boolean           @default(false) @map("is_flagged")
+  likeCount    Int               @default(0) @map("like_count")
+  commentCount Int               @default(0) @map("comment_count")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
 
-  comments     CommunityComment[]
-  likes        CommunityPostLike[]
-  saves        CommunitySave[]
+  comments CommunityComment[]
+  likes    CommunityPostLike[]
+  saves    CommunitySave[]
 
   @@index([category, createdAt])
   @@index([createdAt])
@@ -872,8 +924,8 @@ model CommunityComment {
   likeCount   Int      @default(0) @map("like_count")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  post        CommunityPost         @relation(fields: [postId], references: [id], onDelete: Cascade)
-  likes       CommunityCommentLike[]
+  post  CommunityPost          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  likes CommunityCommentLike[]
 
   @@index([postId, createdAt])
   @@map("community_comments")
@@ -885,7 +937,7 @@ model CommunityPostLike {
   postId    String   @map("post_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
 
-  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([userId, postId])
   @@map("community_post_likes")
@@ -897,7 +949,7 @@ model CommunityCommentLike {
   commentId String   @map("comment_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
 
-  comment   CommunityComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  comment CommunityComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
   @@unique([userId, commentId])
   @@map("community_comment_likes")
@@ -909,7 +961,7 @@ model CommunitySave {
   postId    String   @map("post_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
 
-  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([userId, postId])
   @@map("community_saves")
