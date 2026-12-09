@@ -13,10 +13,14 @@ import {
 
 type ActionResult = { success: true } | { success: false; error: string };
 
+/** Shared with lib/weight/photo-upload.ts — the private progress-photo bucket. */
+const PHOTO_BUCKET = "progress-photos";
+
 function revalidateWeightPages() {
   revalidatePath("/weight");
   revalidatePath("/weight/history");
   revalidatePath("/weight/trend");
+  revalidatePath("/progress");
   revalidatePath("/dashboard");
 }
 
@@ -121,8 +125,53 @@ export async function createProgressPhoto(
     notes: parsed.data.notes || null,
   });
 
-  if (error) return { success: false, error: "Could not save photo" };
+  if (error) {
+    // The file is already in storage at this point. Leaving it there would
+    // orphan it permanently — nothing else references the path, and the only
+    // delete path is by row id. Clean it up so a failed save leaves nothing.
+    await supabase.storage.from(PHOTO_BUCKET).remove([input.storagePath]);
+    return { success: false, error: "Could not save photo" };
+  }
 
   revalidateWeightPages();
   return { success: true };
+}
+
+export async function deleteProgressPhoto(id: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "Not signed in" };
+
+  // Read the row first: it carries the storage path, and scoping the select by
+  // user_id means a path can never be taken from someone else's row.
+  const { data: row } = await supabase
+    .from("progress_photos")
+    .select("storage_path")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (!row) return { success: false, error: "Photo not found" };
+
+  // File first, then the row. If the row delete fails afterwards the photo
+  // shows as "Unavailable" and can be deleted again; the other order would
+  // strand the file with nothing pointing at it.
+  await supabase.storage.from(PHOTO_BUCKET).remove([row.storage_path]);
+
+  const { error } = await supabase
+    .from("progress_photos")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) return { success: false, error: "Could not delete photo" };
+
+  revalidateWeightPages();
+  return { success: true };
+}
+
+export async function deleteProgressPhotoFormAction(id: string): Promise<void> {
+  await deleteProgressPhoto(id);
 }

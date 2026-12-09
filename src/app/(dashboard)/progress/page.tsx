@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Camera, Flag, Target, TrendingUp, type LucideIcon } from "lucide-react";
+import { PhotoGallery } from "@/components/progress/photo-gallery";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Icon } from "@/components/ui/icon";
@@ -154,7 +154,15 @@ export default async function ProgressPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card title="Progress photos" className="lg:col-span-2">
+        <Card
+          title="Progress photos"
+          action={
+            <Link href="/weight" className="text-sm text-primary hover:underline">
+              Add photos
+            </Link>
+          }
+          className="lg:col-span-2"
+        >
           {photos.length === 0 ? (
             <div className="flex flex-col items-start gap-2 py-4">
               <p className="text-sm text-muted-foreground">
@@ -165,31 +173,7 @@ export default async function ProgressPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {photos.map((photo) => (
-                <div key={photo.id} className="space-y-1">
-                  {photo.signedUrl ? (
-                    <div className="relative aspect-square overflow-hidden rounded-lg border border-border">
-                      <Image
-                        src={photo.signedUrl}
-                        alt={`Progress photo from ${photo.takenAt.slice(0, 10)}`}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex aspect-square items-center justify-center rounded-lg border border-border text-xs text-muted-foreground">
-                      Unavailable
-                    </div>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    {photo.takenAt.slice(0, 10)}
-                    {photo.weightKg != null && ` · ${formatValue(photo.weightKg, "kg")}`}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <PhotoGallery photos={photos} />
           )}
         </Card>
 
