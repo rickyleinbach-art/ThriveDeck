@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   BookOpen,
   Calculator,
   Columns3,
@@ -24,6 +25,7 @@ const TABS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: `${BASE}/calculators`, label: "Calculators", icon: Calculator },
   { href: `${BASE}/compare`, label: "Compare", icon: Columns3 },
   { href: `${BASE}/stacks`, label: "Stacks", icon: Layers },
+  { href: `${BASE}/monitoring`, label: "Monitoring", icon: Activity },
   { href: `${BASE}/learn`, label: "Learn", icon: BookOpen },
 ];
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MixingCalculator } from "../mixing-calculator";
 import { BlendCalculator } from "../blend-calculator";
+import { SuppliesCalculator } from "../supplies-calculator";
 import { DataTable, Formula, Prose, RefSection } from "../sections";
 
 export const metadata: Metadata = {
@@ -26,6 +27,14 @@ export default function CalculatorsPage() {
         note="When one vial holds more than one peptide. You pick where to draw to and read off what that delivers of each component."
       >
         <BlendCalculator />
+      </RefSection>
+
+      <RefSection
+        id="supplies"
+        title="Supplies for a run"
+        note="How many vials, syringes and millilitres of water a cycle takes. The catch it accounts for: a vial that holds 40 doses but expires in 28 days gives you 28 days of doses, not 40 — so counting by volume alone under-orders."
+      >
+        <SuppliesCalculator />
       </RefSection>
 
       <RefSection

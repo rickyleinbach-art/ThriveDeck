@@ -3,11 +3,15 @@
 //
 // SAFETY (CLAUDE.md § Health & safety): `documentedDose` is a SUMMARY OF WHAT
 // A SOURCE ALREADY PUBLISHED — an approved regulatory label, a clinical trial
-// protocol, or a preclinical study — never a suggestion for the reader. Every
-// surface that renders it must show the compound's `tier` alongside, so the
-// provenance travels with the figure. ThriveDeck still never recommends,
-// personalises, or calculates a dose for a user, and nothing here is wired to
-// a user's own logged peptides.
+// protocol, or a preclinical study. Nothing here is estimated. Every surface
+// that renders a figure must show its provenance alongside, so the two travel
+// together: the compound's `tier` here, and the finer per-figure `source` in
+// reference-detail.ts where one is recorded.
+//
+// The deep fields — titration ladders, cycle structure, timing,
+// contraindications, side-effect rates, monitoring markers, trial results,
+// regulatory status and citations — live in `reference-detail.ts`, keyed by
+// the `slug` below. Join them with `detailFor(slug)`.
 
 // How much evidence stands behind a compound. Drives both the badge on an
 // entry and the label on its documented dose.

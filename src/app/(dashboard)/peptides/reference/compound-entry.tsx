@@ -5,7 +5,13 @@ import { ChevronDown, Columns3, Syringe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import type { PeptideReference } from "@/lib/peptides/reference";
-import { TierBadge } from "./tier-badge";
+import { detailFor } from "@/lib/peptides/reference-detail";
+import { DoseSourceBadge, TierBadge } from "./tier-badge";
+import {
+  CompoundDetail,
+  NoDetailNotice,
+  SourcesBlock,
+} from "./compound-detail";
 
 function Block({
   title,
@@ -38,6 +44,7 @@ export function CompoundEntry({
   onToggle: () => void;
 }) {
   const bodyId = `compound-body-${compound.slug}`;
+  const detail = detailFor(compound.slug);
   const quick = [
     compound.frequency && ["How often", compound.frequency],
     compound.route && ["Route", compound.route],
@@ -150,7 +157,11 @@ export function CompoundEntry({
           <Block title="Documented dose">
             <div className="rounded-xl border border-border bg-muted/40 p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <TierBadge tier={compound.tier} source />
+                {detail?.source ? (
+                  <DoseSourceBadge source={detail.source} />
+                ) : (
+                  <TierBadge tier={compound.tier} source />
+                )}
                 <span className="text-xs text-muted-foreground">
                   Reported figure — not a recommendation
                 </span>
@@ -163,6 +174,8 @@ export function CompoundEntry({
               )}
             </div>
           </Block>
+
+          {detail ? <CompoundDetail detail={detail} /> : <NoDetailNotice />}
 
           {(compound.storageDry || compound.storageMixed) && (
             <Block title="Storage">
@@ -190,6 +203,10 @@ export function CompoundEntry({
           <Block title="Worth knowing">
             <p>{compound.worthKnowing}</p>
           </Block>
+
+          {detail?.sources && detail.sources.length > 0 && (
+            <SourcesBlock sources={detail.sources} />
+          )}
 
           {/* Where to go next with this compound. The entry is the thing you
               read; these are the things you do. */}

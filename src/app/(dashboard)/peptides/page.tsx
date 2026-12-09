@@ -23,7 +23,9 @@ import {
   REMINDER_KIND_LABELS,
   SIDE_EFFECT_SEVERITY_LABELS,
 } from "@/lib/validations/peptide";
+import { getLabResults } from "@/lib/health/queries";
 import { MedicalDisclaimer } from "./disclaimer";
+import { MonitoringDuePanel } from "./monitoring-due-panel";
 import { PeptideForm } from "./peptide-form";
 import { PeptideListItem } from "./peptide-list-item";
 import { LogInjectionForm } from "./log-injection-form";
@@ -43,16 +45,25 @@ export default async function PeptidesPage() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [peptides, recentInjections, monthInjections, reminders, sideEffects, journal, providers] =
-    await Promise.all([
-      getPeptides(),
-      getInjections({ since: weekAgo }),
-      getInjections({ since: monthAgo }),
-      getUpcomingReminders({ limit: 5 }),
-      getSideEffects({ limit: 5 }),
-      getJournalEntries({ limit: 5 }),
-      getCareProviders(),
-    ]);
+  const [
+    peptides,
+    recentInjections,
+    monthInjections,
+    reminders,
+    sideEffects,
+    journal,
+    providers,
+    labs,
+  ] = await Promise.all([
+    getPeptides(),
+    getInjections({ since: weekAgo }),
+    getInjections({ since: monthAgo }),
+    getUpcomingReminders({ limit: 5 }),
+    getSideEffects({ limit: 5 }),
+    getJournalEntries({ limit: 5 }),
+    getCareProviders(),
+    getLabResults(),
+  ]);
 
   const activePeptides = peptides.filter((p) => p.status === "ACTIVE");
   const injectionsThisWeek = recentInjections.filter((i) => i.status === "LOGGED").length;
@@ -80,6 +91,8 @@ export default async function PeptidesPage() {
       </div>
 
       <MedicalDisclaimer />
+
+      <MonitoringDuePanel peptides={peptides} labs={labs} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card title="Active peptides">

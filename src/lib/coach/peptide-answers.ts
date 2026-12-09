@@ -13,6 +13,11 @@ import {
   TIER_LABELS,
   type PeptideReference,
 } from "@/lib/peptides/reference";
+import {
+  DOSE_SOURCE_BLURBS,
+  DOSE_SOURCE_LABELS,
+  detailFor,
+} from "@/lib/peptides/reference-detail";
 import type { CoachReply } from "@/lib/coach/types";
 
 // Name plus the aliases people actually type. Longest first so "cjc 1295" wins
@@ -67,7 +72,25 @@ function asksAboutStorage(message: string): boolean {
 }
 
 function asksAboutSideEffects(message: string): boolean {
-  return /\b(side\s?effect|risk|risks|safe|safety|danger\w*|adverse|reaction|nausea|concern)\b/i.test(
+  return /\b(side\s?effect|risk|risks|safe|safety|danger\w*|adverse|reaction|nausea|concern|contraindicat\w*|avoid)\b/i.test(
+    message
+  );
+}
+
+function asksAboutTiming(message: string): boolean {
+  return /\b(when|timing|time\s+of\s+day|morning|night|bedtime|before\s+bed|fasted|empty\s+stomach|with\s+food|pre\s?-?workout|post\s?-?workout)\b/i.test(
+    message
+  );
+}
+
+function asksAboutCycle(message: string): boolean {
+  return /\b(cycle|cycling|how\s+long|duration|weeks?\s+on|time\s+off|break|washout|continuous)\b/i.test(
+    message
+  );
+}
+
+function asksAboutMonitoring(message: string): boolean {
+  return /\b(blood\s?work|bloods?|lab|labs|panel|marker|monitor\w*|test|tests|igf|hba1c|a1c|glucose|liver|kidney)\b/i.test(
     message
   );
 }
@@ -77,15 +100,31 @@ export function compoundAnswer(
   message: string,
   compound: PeptideReference
 ): CoachReply {
-  const source = TIER_SOURCE_LABELS[compound.tier];
+  const detail = detailFor(compound.slug);
+  // The per-figure source is more precise than the compound tier when it
+  // exists — "community practice" and "animal study only" are both inside the
+  // research tier and are not the same claim.
+  const source = detail?.source
+    ? DOSE_SOURCE_LABELS[detail.source]
+    : TIER_SOURCE_LABELS[compound.tier];
   const bullets: string[] = [];
 
   const wantsDose = asksAboutDose(message);
   const wantsMix = asksAboutMixing(message);
   const wantsStorage = asksAboutStorage(message);
   const wantsSides = asksAboutSideEffects(message);
+  const wantsTiming = asksAboutTiming(message);
+  const wantsCycle = asksAboutCycle(message);
+  const wantsLabs = asksAboutMonitoring(message);
   // A bare "tell me about X" gets the rounded picture.
-  const general = !wantsDose && !wantsMix && !wantsStorage && !wantsSides;
+  const general =
+    !wantsDose &&
+    !wantsMix &&
+    !wantsStorage &&
+    !wantsSides &&
+    !wantsTiming &&
+    !wantsCycle &&
+    !wantsLabs;
 
   if (wantsDose || general) {
     bullets.push(`Documented dose (${source}): ${compound.documentedDose}`);
@@ -93,6 +132,30 @@ export function compoundAnswer(
     if (compound.frequency) bullets.push(`Frequency: ${compound.frequency}`);
     if (compound.route) bullets.push(`Route: ${compound.route}`);
     if (compound.halfLife) bullets.push(`Half-life: ${compound.halfLife}`);
+    if (detail?.titration?.length) {
+      bullets.push(
+        `Ladder: ${detail.titration
+          .map((s) => `${s.step} — ${s.dose}`)
+          .join("; ")}`
+      );
+    }
+    if (detail?.missedDose) bullets.push(`Missed dose: ${detail.missedDose}`);
+  }
+
+  if (wantsTiming || general) {
+    if (detail?.timing) bullets.push(`Timing: ${detail.timing}`);
+    if (detail?.injectionSite) bullets.push(`Site: ${detail.injectionSite}`);
+  }
+
+  if (wantsCycle || general) {
+    if (detail?.cycle) {
+      const off = detail.cycle.off ? `, ${detail.cycle.off} off` : "";
+      bullets.push(
+        `Cycle: ${detail.cycle.on}${off}${
+          detail.cycle.note ? ` — ${detail.cycle.note}` : ""
+        }`
+      );
+    }
   }
 
   if (wantsMix || general) {
@@ -111,23 +174,44 @@ export function compoundAnswer(
       bullets.push(`Once mixed: ${compound.storageMixed}`);
   }
 
+  if (wantsLabs || general) {
+    if (detail?.monitoring?.length) {
+      bullets.push(
+        `Watch on labs: ${detail.monitoring
+          .map((m) => `${m.marker} (${m.timing.toLowerCase()})`)
+          .join("; ")}`
+      );
+    }
+  }
+
   if (wantsSides || general) {
+    if (detail?.sideEffects?.length) {
+      bullets.push(
+        `Side effects: ${detail.sideEffects
+          .map((s) => (s.rate ? `${s.effect} ${s.rate}` : s.effect))
+          .join(", ")}`
+      );
+    }
     bullets.push(compound.worthKnowing);
+  }
+
+  // Hard stops ride along with every answer about this compound, whatever was
+  // asked. Someone asking how to mix it has already decided to use it.
+  if (detail?.contraindications?.length) {
+    bullets.push(`Do not use if: ${detail.contraindications.join("; ")}`);
   }
 
   const lead = wantsDose
     ? `${compound.name} — documented dosing, from the ${source.toLowerCase()}.`
     : `${compound.name} (${TIER_LABELS[compound.tier].toLowerCase()}). ${compound.summary}`;
 
-  return {
-    intent: "education",
-    text: lead,
-    bullets,
-    note:
-      compound.tier === "research"
-        ? "Research-only compound: these figures come from animal or lab work, not human trials."
-        : undefined,
-  };
+  const note = detail?.source
+    ? DOSE_SOURCE_BLURBS[detail.source]
+    : compound.tier === "research"
+      ? "Research-only compound: these figures come from animal or lab work, not human trials."
+      : undefined;
+
+  return { intent: "education", text: lead, bullets, note };
 }
 
 /** Full path: compound question → answer, or null to fall through. */

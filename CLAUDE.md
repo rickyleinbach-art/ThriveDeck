@@ -32,6 +32,17 @@ What still holds, for accuracy rather than liability:
   `research`). An approved-label dose and an animal-study dose are different
   kinds of number, and that distinction is the most useful thing on the page.
   See `src/lib/peptides/reference.ts`.
+- Deep per-compound data lives in `src/lib/peptides/reference-detail.ts`, keyed
+  by slug: dose ladders, cycle structure, timing, contraindications, side-effect
+  rates, monitoring markers, trial results, regulatory status and citations.
+  Each entry carries a finer five-level `source` (`label` / `trial` / `clinic` /
+  `community` / `animal`) for its dose figure — a compound can be research-tier
+  while its circulating dose is community practice, not an animal study.
+  A compound with nothing sourced gets NO entry; the UI says so rather than
+  filling the gap. Contraindications surface on every coach answer about a
+  compound, whatever was asked.
+- Monitoring thresholds and reference ranges live in
+  `src/lib/peptides/monitoring.ts` and surface at `/peptides/reference/monitoring`.
 - Do not invent dose figures. Numbers come from a regulatory label, a trial
   protocol, or published literature, recorded in the reference library. If a
   compound has no sourced figure, say so rather than estimating one.
