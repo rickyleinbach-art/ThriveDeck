@@ -41,6 +41,17 @@ function formatDateTime(iso: string) {
   });
 }
 
+// Header pills. Metrics follow the primary-button link in marketing-nav;
+// the pill radius follows the bg-primary chips in community/page.tsx.
+// The secondary pill carries its green on the BORDER, not the label: in light
+// mode --primary is 3.24:1 on the background, which clears the 3:1 bar for a
+// UI element but not the 4.5:1 one for text. The label uses --foreground
+// instead (19.22:1 light, 18.41:1 dark).
+const PILL_BASE =
+  "inline-flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-medium transition";
+const PILL_PRIMARY = `${PILL_BASE} bg-primary text-primary-foreground shadow-soft hover:opacity-90`;
+const PILL_SECONDARY = `${PILL_BASE} border border-primary text-foreground hover:bg-primary/10`;
+
 export default async function PeptidesPage() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -80,11 +91,11 @@ export default async function PeptidesPage() {
             how you&apos;re feeling.
           </p>
         </div>
-        <div className="flex shrink-0 gap-4">
-          <Link href="/peptides/reference" className="text-sm text-primary hover:underline">
+        <div className="flex shrink-0 gap-2">
+          <Link href="/peptides/reference" className={PILL_PRIMARY}>
             Reference library
           </Link>
-          <Link href="/peptides/history" className="text-sm text-primary hover:underline">
+          <Link href="/peptides/history" className={PILL_SECONDARY}>
             Full history
           </Link>
         </div>
