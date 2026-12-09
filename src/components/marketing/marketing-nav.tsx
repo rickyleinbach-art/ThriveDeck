@@ -33,13 +33,25 @@ export function MarketingNav() {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center" aria-label="ThriveDeck home">
+          {/* The wordmark is near-white, so it needs dark ink on a light
+              surface — measured at 1.02 contrast on white before this, i.e.
+              invisible. Both files ship and CSS picks one; the hidden copy is
+              display:none, so it stays out of the accessibility tree. */}
+          <Image
+            src="/brand/thrivedeck-logo-full-transparent-light.png"
+            alt="ThriveDeck"
+            width={640}
+            height={160}
+            priority
+            className="h-7 w-auto sm:h-8 dark:hidden"
+          />
           <Image
             src="/brand/thrivedeck-logo-full-transparent.png"
             alt="ThriveDeck"
             width={640}
             height={160}
             priority
-            className="h-7 w-auto sm:h-8"
+            className="hidden h-7 w-auto sm:h-8 dark:block"
           />
         </Link>
 
