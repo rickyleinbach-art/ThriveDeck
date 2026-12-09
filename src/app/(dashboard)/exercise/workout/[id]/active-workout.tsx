@@ -30,6 +30,7 @@ import {
   weightUnit,
   type UnitSystem,
 } from "@/lib/exercise/calculations";
+import { FormCuesDisclosure } from "@/components/exercise/form-cues";
 import type { Exercise, Workout, WorkoutSet, WorkoutTemplate } from "@/lib/exercise/types";
 
 const REST_PRESETS = [60, 90, 120, 180];
@@ -308,6 +309,13 @@ export function ActiveWorkout({
                     : ""}
                   {` · rest ${templateEntry.restSeconds}s`}
                 </p>
+              )}
+              {selected && (
+                <FormCuesDisclosure
+                  exerciseName={selected.name}
+                  notes={selected.description}
+                  className="pt-1"
+                />
               )}
             </div>
 

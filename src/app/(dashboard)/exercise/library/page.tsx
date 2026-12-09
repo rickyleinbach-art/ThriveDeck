@@ -11,6 +11,8 @@ import {
   EXERCISE_CATEGORIES,
   MUSCLE_GROUP_LABELS,
 } from "@/lib/validations/exercise";
+import { cuesFor } from "@/lib/exercise/form-cues";
+import { FormCuesDisclosure } from "@/components/exercise/form-cues";
 import { CustomExerciseForm } from "./custom-exercise-form";
 
 export default async function ExerciseLibraryPage() {
@@ -21,7 +23,12 @@ export default async function ExerciseLibraryPage() {
       <PageHeader
         icon={Dumbbell}
         title="Exercise library"
-        description={<>{exercises.length} exercises — built-in plus your own.</>}
+        description={
+          <>
+            {exercises.length} exercises — built-in plus your own.{" "}
+            {exercises.filter((e) => cuesFor(e.name)).length} have form cues.
+          </>
+        }
         actions={
           <Link
             href="/exercise"
@@ -48,44 +55,48 @@ export default async function ExerciseLibraryPage() {
               <Card key={category} title={CATEGORY_LABELS[category]}>
                 <ul className="divide-y divide-border rounded-lg border border-border">
                   {inCategory.map((exercise) => (
-                    <li
-                      key={exercise.id}
-                      className="flex items-center justify-between gap-3 px-3 py-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm">
-                          {exercise.name}
-                          {exercise.isCustom && (
-                            <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                              Custom
-                            </span>
-                          )}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {[
-                            exercise.muscleGroup
-                              ? MUSCLE_GROUP_LABELS[exercise.muscleGroup]
-                              : null,
-                            exercise.equipment,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "—"}
-                        </p>
-                      </div>
-                      {exercise.isCustom && (
-                        <form
-                          action={deleteCustomExerciseFormAction.bind(null, exercise.id)}
-                          className="shrink-0"
-                        >
-                          <Button
-                            type="submit"
-                            variant="ghost"
-                            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                    <li key={exercise.id} className="px-3 py-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm">
+                            {exercise.name}
+                            {exercise.isCustom && (
+                              <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                                Custom
+                              </span>
+                            )}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {[
+                              exercise.muscleGroup
+                                ? MUSCLE_GROUP_LABELS[exercise.muscleGroup]
+                                : null,
+                              exercise.equipment,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "—"}
+                          </p>
+                        </div>
+                        {exercise.isCustom && (
+                          <form
+                            action={deleteCustomExerciseFormAction.bind(null, exercise.id)}
+                            className="shrink-0"
                           >
-                            Delete
-                          </Button>
-                        </form>
-                      )}
+                            <Button
+                              type="submit"
+                              variant="ghost"
+                              className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                            >
+                              Delete
+                            </Button>
+                          </form>
+                        )}
+                      </div>
+                      <FormCuesDisclosure
+                        exerciseName={exercise.name}
+                        notes={exercise.description}
+                        className="mt-1.5"
+                      />
                     </li>
                   ))}
                 </ul>
