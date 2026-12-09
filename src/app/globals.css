@@ -44,6 +44,19 @@
     --achievement: 25 95% 53%;
     --achievement-foreground: 0 0% 100%;
 
+    /* Data series — macros. A categorical set: identity, not magnitude, so
+       fixed hues in fixed order (protein, carbs, fat), never cycled. These are
+       deliberately NOT brand colors: emerald means "interactive/success" and
+       orange means "achievement", and a macro bar is neither.
+       Validated as a set with the data-viz validator (all-pairs, both modes):
+       light passes lightness, chroma, CVD and normal-vision separation.
+       Carbs and fat fall below 3:1 on a white surface, so the relief rule
+       applies — every macro swatch must ship a visible text label. Never
+       render one as a bare color chip. */
+    --macro-protein: 212 75% 51%;
+    --macro-carbs: 336 77% 72%;
+    --macro-fat: 41 100% 47%;
+
     --border: 214 20% 90%;
     --input: 214 20% 88%;
     --ring: 162 100% 32%;
@@ -77,6 +90,12 @@
 
     --achievement: 25 95% 56%;
     --achievement-foreground: 213 29% 6%;
+
+    /* Dark steps are selected for the dark card surface, not flipped from
+       light. All three clear 3:1 on --card here, so no relief is owed. */
+    --macro-protein: 211 84% 56%;
+    --macro-carbs: 335 72% 59%;
+    --macro-fat: 40 95% 42%;
 
     --border: 215 18% 20%;
     --input: 215 18% 22%;

@@ -29,13 +29,32 @@ import {
 
 // Chart accent per group — design tokens where they exist, plus two
 // theme-complementary hues for vitals/peptides so groups read apart.
-const GROUP_COLOR: Record<MetricGroup, string> = {
-  "Body composition": "hsl(var(--primary))",
-  Nutrition: "hsl(var(--warning))",
-  Fitness: "hsl(var(--success))",
-  "Habits & wellness": "hsl(var(--primary))",
-  Vitals: "hsl(200 70% 45%)",
-  Peptides: "hsl(262 52% 55%)",
+// Every metric here is its own card with its own single-series chart, titled
+// by the metric's name — so color identifies nothing that the title does not
+// already say, and a neutral ink is the honest encoding.
+//
+// This replaces a per-group palette that spent --warning on Nutrition and
+// --success on Fitness. Those are status tokens: they mean "off target" and
+// "good". Using them to mean "belongs to this section" left a reader unable to
+// tell whether green was a verdict or a category. Two groups also shared
+// --primary, and two carried raw HSL literals outside the token system.
+//
+// A validated six-hue replacement is not available: six categorical colors
+// cannot clear the separation gates once emerald and the status colors are
+// reserved (checked in both modes — blue/plum fail CVD separation in light,
+// and the brand emerald sits outside the dark lightness band). Rather than
+// ship an unvalidated palette, color is reserved for the place it carries
+// real identity: the macro series below.
+const CHART_INK = "hsl(var(--muted-foreground))";
+
+// Protein, carbs and fat are a categorical set, so they keep their own fixed
+// hues wherever they appear rather than inheriting the Nutrition group color —
+// the same three a macro bar uses on the dashboard and the nutrition page.
+// Every other metric still takes its group's color.
+const METRIC_COLOR: Record<string, string> = {
+  protein: "hsl(var(--macro-protein))",
+  carbs: "hsl(var(--macro-carbs))",
+  fat: "hsl(var(--macro-fat))",
 };
 
 function fmt(value: number | null, unit: string): string {
@@ -202,7 +221,11 @@ export function AnalyticsExplorer({
             </h2>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {byGroup.get(group)!.map((m) => (
-                <MetricCard key={m.def.key} metric={m} color={GROUP_COLOR[group]} />
+                <MetricCard
+                  key={m.def.key}
+                  metric={m}
+                  color={METRIC_COLOR[m.def.key] ?? CHART_INK}
+                />
               ))}
             </div>
           </section>

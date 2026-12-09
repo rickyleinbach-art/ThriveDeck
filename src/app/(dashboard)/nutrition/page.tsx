@@ -40,16 +40,29 @@ function round(value: number): string {
   return Math.round(value).toLocaleString();
 }
 
+// Macros are a categorical set: each gets its own fixed hue so the eye can
+// tell them apart without reading. Calories is the whole rather than a part,
+// so it keeps the primary. Tokens + rationale live in globals.css.
+type MacroTone = "calories" | "protein" | "carbs" | "fat";
+const MACRO_BAR: Record<MacroTone, string> = {
+  calories: "bg-primary",
+  protein: "bg-macro-protein",
+  carbs: "bg-macro-carbs",
+  fat: "bg-macro-fat",
+};
+
 function MacroCard({
   label,
   consumed,
   target,
   unit,
+  tone = "calories",
 }: {
   label: string;
   consumed: number;
   target: number | null;
   unit: string;
+  tone?: MacroTone;
 }) {
   const pct = target && target > 0 ? Math.min(100, (consumed / target) * 100) : null;
   return (
@@ -63,7 +76,7 @@ function MacroCard({
       {pct !== null ? (
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className={`h-full rounded-full transition-all ${MACRO_BAR[tone]}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -205,18 +218,21 @@ export default async function NutritionPage({
         />
         <MacroCard
           label="Protein"
+          tone="protein"
           consumed={totals.proteinG}
           target={target?.proteinG ?? null}
           unit="g"
         />
         <MacroCard
           label="Carbs"
+          tone="carbs"
           consumed={totals.carbsG}
           target={target?.carbsG ?? null}
           unit="g"
         />
         <MacroCard
           label="Fat"
+          tone="fat"
           consumed={totals.fatG}
           target={target?.fatG ?? null}
           unit="g"

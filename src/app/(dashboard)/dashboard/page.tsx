@@ -96,11 +96,13 @@ function Delta({ entries }: { entries: { value: number; unit: string }[] }) {
   );
 }
 
-function ProgressBar({ pct }: { pct: number }) {
+// barClass carries the series color when the bar belongs to one (a macro);
+// it defaults to the primary for anything that is a whole rather than a part.
+function ProgressBar({ pct, barClass = "bg-primary" }: { pct: number; barClass?: string }) {
   return (
     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
       <div
-        className="h-full rounded-full bg-primary transition-all"
+        className={`h-full rounded-full transition-all ${barClass}`}
         style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
       />
     </div>
@@ -151,6 +153,9 @@ export default async function DashboardPage() {
 
   const scores = computeScores(analytics);
   const streak = computeGamification(analytics, 0).currentStreak;
+  // Wellness leads the dashboard as its hero figure; the other four support it.
+  // It is an existing computed score (src/lib/analytics/scores.ts), not a new
+  // metric invented to fill the slot.
   const scoreCards = [
     { label: "Wellness", ...scores.wellness },
     { label: "Nutrition", ...scores.nutrition },
@@ -184,6 +189,8 @@ export default async function DashboardPage() {
   // --- Peptides ---
   const nextReminder = reminders[0] ?? null;
 
+  const [heroScore, ...supportingScores] = scoreCards;
+
   const weightSpark = weightEntries.slice().reverse().map((e) => ({ value: e.value }));
   const bodyFatSpark = bodyFatEntries.slice().reverse().map((e) => ({ value: e.value }));
 
@@ -207,8 +214,19 @@ export default async function DashboardPage() {
             View analytics
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {scoreCards.map((c) => (
+        {/* Hero figure: exactly one per view. ScoreCard sizes its value from
+            the ring (size * 0.26), so 190 puts the number just past the 48px
+            hero floor without a second primitive. */}
+        <ScoreCard
+          label={heroScore.label}
+          value={heroScore.value}
+          detail={heroScore.detail}
+          href="/analytics"
+          size={190}
+          className="mb-4"
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {supportingScores.map((c) => (
             <ScoreCard
               key={c.label}
               label={c.label}
@@ -241,7 +259,10 @@ export default async function DashboardPage() {
                 {round(proteinRemaining)}
                 <span className="ml-1 text-sm font-normal text-muted-foreground">g left</span>
               </p>
-              <ProgressBar pct={(totals.proteinG / nutritionTarget!.proteinG) * 100} />
+              <ProgressBar
+                pct={(totals.proteinG / nutritionTarget!.proteinG) * 100}
+                barClass="bg-macro-protein"
+              />
             </>
           ) : (
             <>
